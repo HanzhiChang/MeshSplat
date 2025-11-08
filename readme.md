@@ -13,6 +13,8 @@
   <br>
   <sup>1</sup> USTC </span> 
   <sup>2</sup> Shanghai AI Lab </span> 
+  <br>
+  <b>AAAI 2026</b>
 </p>
 
 <div align="center">
