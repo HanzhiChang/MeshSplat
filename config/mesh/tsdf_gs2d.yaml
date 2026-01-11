@@ -1,0 +1,9 @@
+tsdf_gs2d:
+  voxel_size: 0.005
+  sdf_truc: 0.1
+  depth_truc: 5.0
+  num_cluster: 50
+  bounded: true
+  mesh_res: 1024
+  use_train_view: true
+  use_val_view: true

@@ -1,0 +1,4 @@
+name: splatting_cuda
+
+pre_comp_cov: true
+depth_ratio: 1.0

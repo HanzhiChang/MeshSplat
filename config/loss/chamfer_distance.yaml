@@ -1,0 +1,6 @@
+chamfer_distance:
+  weight: 0.005
+  alpha: 0.1
+  warmup: 0
+  max_steps: 1
+  confidence_clamp: 0.0

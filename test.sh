@@ -1,0 +1,12 @@
+export CUDA_VISIBLE_DEVICES=0
+python -m src.main +experiment=re10k \
+checkpointing.load=checkpoints/meshsplat.ckpt \
+mode=test \
+dataset/view_sampler=evaluation \
+dataset.view_sampler.index_path=assets/evaluation_index_re10k_mesh.json \
+test.compute_scores=true \
+test.output_path=outputs/meshsplat_test \
+hydra.run.dir=outputs/meshsplat_test \
+wandb.mode=disabled \
+wandb.name=meshsplat_test \
+test.export_mesh=true
