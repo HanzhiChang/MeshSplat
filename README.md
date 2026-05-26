@@ -64,6 +64,74 @@ We organize the datasets as follows:
 │     ├── ...
 ```
 
+#### Custom Dataset
+
+MeshSplat also provides a lightweight `custom` dataset interface for your own posed multi-view images. By default it expects each scene to contain an `images/` folder and a `cameras.npz` file:
+
+```shell
+├── data
+│   | custom
+│     ├── train
+│     │   ├── scene_000
+│     │   │   ├── images
+│     │   │   │   ├── 000.png
+│     │   │   │   ├── 001.png
+│     │   │   │   └── ...
+│     │   │   └── cameras.npz
+│     │   └── ...
+│     ├── val        # optional; falls back to test if missing
+│     └── test
+```
+
+`cameras.npz` must contain:
+
+- `extrinsics`: `float32` array with shape `[N, 4, 4]`, camera-to-world matrices in OpenCV convention. If your poses are world-to-camera, invert them before saving.
+- `intrinsics`: `float32` array with shape `[N, 3, 3]`. Pixel-space intrinsics are used by default and are normalized internally; set `dataset.intrinsics_are_normalized=true` if they are already normalized to `[0, 1]`.
+- `image_names` (optional): string array with length `N`. If omitted, images are loaded by sorted filename from `images/`.
+
+A minimal conversion script can save one scene like this:
+
+```python
+import numpy as np
+
+# c2w: [N, 4, 4] camera-to-world matrices
+# K: [N, 3, 3] pixel-space intrinsics
+# image_names: e.g. ["000.png", "001.png", ...]
+np.savez(
+    "data/custom/train/scene_000/cameras.npz",
+    extrinsics=c2w.astype("float32"),
+    intrinsics=K.astype("float32"),
+    image_names=np.array(image_names),
+)
+```
+
+Images in the same scene should have the same resolution and should be no smaller than `dataset.image_shape`. The custom loader currently fills `mask` and `depth` with ones, which is enough for image reconstruction and mesh export. Tune `dataset.near` and `dataset.far` to match your scene scale.
+
+Train on a custom dataset:
+
+```shell
+python -m src.main \
+  dataset=custom \
+  dataset.root=data/custom \
+  data_loader.train.batch_size=4 \
+  wandb.mode=disabled \
+  hydra.run.dir=outputs/meshsplat_custom_training
+```
+
+Evaluate a checkpoint with fixed context and target views:
+
+```shell
+python -m src.main \
+  dataset=custom \
+  mode=test \
+  checkpointing.load=checkpoints/meshsplat.ckpt \
+  'dataset.view_sampler.context_views=[0,1]' \
+  'dataset.view_sampler.target_views=[2]' \
+  test.output_path=outputs/meshsplat_custom_test \
+  hydra.run.dir=outputs/meshsplat_custom_test \
+  wandb.mode=disabled
+```
+
 ### 🛠️ Installation
 
 1. Clone this repo:
